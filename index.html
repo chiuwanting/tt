@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本玩具代購小助手 🧸</title>
+    <!-- Google Fonts で可愛いフォントを読み込み -->
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #FF8DA1;
+            --secondary-color: #FFEAA7;
+            --background-color: #FFF5F7;
+            --text-color: #4A4A4A;
+            --success-color: #55E6C1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans TC', 'Fredoka One', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(255, 141, 161, 0.2);
+            padding: 25px;
+            border: 4px solid var(--primary-color);
+            overflow: hidden;
+            position: relative;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 14px;
+            color: #888;
+        }
+
+        .step-section {
+            background: #FFF9FA;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px dashed #FFCCD5;
+        }
+
+        .step-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 画像アップロードエリア */
+        .upload-area {
+            border: 3px dashed #FF8DA1;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .upload-area:hover {
+            background: #FFF0F2;
+        }
+
+        .upload-area input[type="file"] {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+
+        .preview-img {
+            width: 100%;
+            max-height: 200px;
+            object-fit: contain;
+            border-radius: 10px;
+            display: none;
+            margin-top: 10px;
+        }
+
+        /* 管理者側の価格入力（デモ用） */
+        .admin-input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #FFCCD5;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            text-align: center;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #E06D81;
+            transition: all 0.1s ease;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        /* 台湾人ユーザーへの価格提示画面 */
+        .price-display-box {
+            text-align: center;
+            background: var(--secondary-color);
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #5D5334;
+            display: none;
+            animation: bounceIn 0.5s ease;
+        }
+
+        .currency {
+            font-size: 14px;
+            color: #8A7E5D;
+            margin-left: 5px;
+        }
+
+        /* 同意ボタン */
+        .action-area {
+            text-align: center;
+            display: none;
+            margin-top: 15px;
+        }
+
+        .btn-confirm {
+            background: var(--success-color);
+            font-size: 20px;
+            padding: 15px 40px;
+            border-radius: 50px;
+            box-shadow: 0 5px 0 #3DBE9F;
+            width: 80%;
+        }
+
+        .btn-confirm:active {
+            box-shadow: none;
+            transform: translateY(5px);
+        }
+
+        /* 握手アニメーションオーバーレイ */
+        .deal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .deal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* 握手エフェクトのコア構造 */
+        .handshake-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 200px;
+            height: 150px;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .hand {
+            font-size: 80px;
+            position: absolute;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .hand-left {
+            left: -100px;
+            transform: scaleX(-1); /* 左手を反転 */
+        }
+
+        .hand-right {
+            right: -100px;
+        }
+
+        /* 交渉成立時に手が中央にガシッと集まる */
+        .deal-overlay.active .hand-left {
+            left: 20px;
+            animation: shakeLeft 0.5s ease-in-out infinite alternate 0.5s;
+        }
+
+        .deal-overlay.active .hand-right {
+            right: 20px;
+            animation: shakeRight 0.5s ease-in-out infinite alternate 0.5s;
+        }
+
+        .success-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-align: center;
+            transform: scale(0);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.3s;
+        }
+
+        .deal-overlay.active .success-text {
+            transform: scale(1);
+        }
+
+        /* 上下揺れ（握手のアニメーション） */
+        @keyframes shakeLeft {
+            0% { transform: scaleX(-1) translateY(0) rotate(0deg); }
+            100% { transform: scaleX(-1) translateY(-10px) rotate(-5deg); }
+        }
+        @keyframes shakeRight {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            70% { transform: scale(0.9); opacity: 0.9; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- 握手成立時の画面（普段は隠れています） -->
+        <div class="deal-overlay" id="dealOverlay">
+            <div class="handshake-container">
+                <div class="hand hand-left">🤝</div>
+                <div class="hand hand-right">🤝</div>
+            </div>
+            <div class="success-text">
+                🎉 交易達成！ 🎉<br>
+                <span style="font-size: 16px; color: #666; font-weight: normal;">謝謝購買，我們會盡快為您採購！</span>
+            </div>
+            <button class="btn" style="margin-top: 25px;" onclick="resetApp()">再試一次 (もう一度)</button>
+        </div>
+
+        <!-- メインコンテンツ -->
+        <header>
+            <h1>日本玩具代購 ✨</h1>
+            <p>請上傳您想要的日本玩具照片！</p>
+        </header>
+
+        <!-- ステップ1: 台湾ユーザーが画像をアップロード -->
+        <div class="step-section">
+            <div class="step-title"><span>1.</span> 上傳玩具照片 (画像アップ)</div>
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <div id="uploadPlaceholder">
+                    <div class="upload-icon">📸</div>
+                    <p style="font-size: 14px; color: #A0A0A0;">點擊此處選擇照片</p>
+                </div>
+                <input type="file" id="fileInput" accept="image/*" onchange="previewImage(event)">
+                <img id="imagePreview" class="preview-img" alt="玩具預覽">
+            </div>
+        </div>
+
+        <!-- ステップ2: 日本側が価格を提示（シミュレーション用窓口） -->
+        <div class="step-section" id="adminSection" style="background: #F0F4F8; border-color: #BCCCDC; display: none;">
+            <div class="step-title" style="color: #4A5568;"><span>[賣家專用]</span> 輸入報價 (価格提示)</div>
+            <div class="admin-input-group">
+                <input type="number" id="priceInput" placeholder="請輸入金額 (TWD)">
+                <button class="btn" onclick="submitPrice()">提示價格</button>
+            </div>
+        </div>
+
+        <!-- ステップ3: 台湾ユーザーに提示された価格を表示 -->
+        <div class="step-section" id="buyerSection" style="display: none;">
+            <div class="step-title"><span>2.</span> 確認賣家報價 (提示された価格)</div>
+            <div class="price-display-box" id="priceDisplay">
+                NT$ <span id="finalPrice">0</span> <span class="currency">(含代購費)</span>
+            </div>
+            <div class="action-area" id="actionArea">
+                <p style="font-size: 13px; color: #888; margin-bottom: 10px;">如果您接受這個價格，請點擊下方按鈕確認！</p>
